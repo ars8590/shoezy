@@ -35,6 +35,7 @@ function Header({ cartItems }) {
 <Nav.Link as={Link} to="/login">
     Login
 </Nav.Link>
+<Nav.Link as={Link} to ="/register">Register</Nav.Link>
           <Nav.Link as={Link} to="/cart" className="position-relative">
             <IoBagOutline size={20}/>
             <span className="cart-count">
@@ -44,7 +45,7 @@ function Header({ cartItems }) {
 
           
               <NavDropdown title="Profile">
-              <NavDropdown.Item>My Account</NavDropdown.Item>
+              <NavDropdown.Item as= {Link} to = "/myaccount">My Account</NavDropdown.Item>
               <NavDropdown.Item>My Orders</NavDropdown.Item>
               <NavDropdown.Divider />
               <NavDropdown.Item>Logout</NavDropdown.Item>

@@ -9,8 +9,11 @@ import About from './pages/About.jsx';
 import Contact from './pages/contact.jsx';
 import Cart from './pages/Cart.jsx';
 import Login from './pages/Login.jsx';
+import Register from './pages/Register.jsx';
+import MyAccount from './pages/MyAccount.jsx';
 import { useState } from 'react';
 function App() {
+  const [user,setUser] = useState(null) ;
  const [cartItems, setCartItems] = useState(
     JSON.parse(localStorage.getItem("cartItems")) || []
 );
@@ -162,6 +165,8 @@ const products = [
          <Route path="/contact" element={<Contact />} />
          <Route path="/cart" element={<Cart cartItems={cartItems} />} />
          <Route path="/login" element={<Login />} />
+         <Route path="/register" element={<Register setUser={setUser}/>} />
+         <Route path="/myaccount" element={<MyAccount user={user}/>} />
       </Routes>
       <Footer/>
     
