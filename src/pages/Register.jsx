@@ -39,10 +39,7 @@ function handleSubmit(e) {
     }
 
     setError("");
-
-    const { password, ...userDetails } = formData;
-
-    setUser(userDetails);
+    setUser(formData);
     navigate("/myaccount");
 }
 
