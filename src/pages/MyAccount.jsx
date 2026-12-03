@@ -1,6 +1,11 @@
 import { Container, Row, Col, ListGroup } from 'react-bootstrap';
+import { useContext } from "react"
+import { UserContext } from '../context/UserContext';
 
-function MyAccount({ user }) {
+
+function MyAccount() {
+ const {user}= useContext(UserContext);
+
 
   if (!user) {
     return (
@@ -11,9 +16,11 @@ function MyAccount({ user }) {
   }
 
   return (
+    
     <Container className="mt-4">
       <Row>
         <Col>
+        
           <h4>My Account</h4>
         </Col>
       </Row>

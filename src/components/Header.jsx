@@ -1,13 +1,26 @@
 import Container from 'react-bootstrap/Container';
+import { useContext } from "react";
 import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
 import { IoBagOutline } from "react-icons/io5";
 import NavDropdown from 'react-bootstrap/NavDropdown';
 import { Link } from 'react-router-dom';
 import './Header.css';
+import { UserContext } from '../context/UserContext';
+import { ThemeContext } from '../context/ThemeContext';
 
 
 function Header({ cartItems }) {
+  const {user}=useContext(UserContext);
+  const { theme, toggleTheme } = useContext(ThemeContext);
+
+let buttonText;
+
+if (theme === "light") {
+    buttonText = "Dark Mode";
+} else {
+    buttonText = "Light Mode";
+}
   return (
     <Navbar expand="lg" className="shoezynavbar">
       <Container>
@@ -35,6 +48,7 @@ function Header({ cartItems }) {
 <Nav.Link as={Link} to="/login">
     Login
 </Nav.Link>
+<Nav.Link as={Link} to = "/myaccount">user: {user?.fullname}</Nav.Link>
 <Nav.Link as={Link} to ="/register">Register</Nav.Link>
           <Nav.Link as={Link} to="/cart" className="position-relative">
             <IoBagOutline size={20}/>
@@ -50,6 +64,9 @@ function Header({ cartItems }) {
               <NavDropdown.Divider />
               <NavDropdown.Item>Logout</NavDropdown.Item>
             </NavDropdown>
+            <button onClick={toggleTheme} className="btn btn-secondary">
+    {buttonText}
+</button>
           </Nav>
         </Navbar.Collapse>
       </Container>

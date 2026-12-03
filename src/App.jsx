@@ -11,9 +11,14 @@ import Cart from './pages/Cart.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import MyAccount from './pages/MyAccount.jsx';
+//import Context from './components/Context.jsx';
+import { UserContext } from './context/UserContext.jsx';
+import { ThemeContext } from './context/ThemeContext.jsx';
 import { useState } from 'react';
 function App() {
+
   const [user,setUser] = useState(null) ;
+  const [theme, setTheme] = useState("light");
  const [cartItems, setCartItems] = useState(
     JSON.parse(localStorage.getItem("cartItems")) || []
 );
@@ -34,6 +39,13 @@ const handleAddToCart = (product) => {
     setCartItems(updatedItems);
 
     localStorage.setItem("cartItems", JSON.stringify(updatedItems));
+}
+const toggleTheme = () => {
+   if (theme === "light") {
+        setTheme("dark");
+    } else {
+        setTheme("light");
+    }
 }
 
 const products = [
@@ -136,12 +148,17 @@ const products = [
     rating: 4.6,
     stock: 14,
     image: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=500"
-  }
-];
+  }];
 
   return (
-  
+    
+  <UserContext.Provider value={{ user, setUser }}>
       <BrowserRouter>
+         <ThemeContext.Provider value={{ theme, toggleTheme }}>
+
+                <div data-bs-theme={theme}
+                     className="min-vh-100 bg-body text-body">
+      
       <Header cartItems={cartItems} />
      
 
@@ -169,8 +186,13 @@ const products = [
          <Route path="/myaccount" element={<MyAccount user={user}/>} />
       </Routes>
       <Footer/>
+    </div>
+      </ThemeContext.Provider>
+        
+      
     
     </BrowserRouter>
+    </UserContext.Provider>
   );
 }
 
