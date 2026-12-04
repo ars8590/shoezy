@@ -19,6 +19,7 @@ function App() {
 
   const [user,setUser] = useState(null) ;
   const [theme, setTheme] = useState("light");
+  
  const [cartItems, setCartItems] = useState(
     JSON.parse(localStorage.getItem("cartItems")) || []
 );

@@ -1,171 +1,88 @@
-import { useState } from 'react';
+import { Col, Container, Row } from 'react-bootstrap';
 import Button from 'react-bootstrap/Button';
-import Col from 'react-bootstrap/Col';
 import Form from 'react-bootstrap/Form';
-import InputGroup from 'react-bootstrap/InputGroup';
-import Row from 'react-bootstrap/Row';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 
-function Register({setUser}) {
-  const [validated, setValidated] = useState(false);
-  const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    fullname: "",
-    email: "",
-    password: "",
-    city: "",
-    state: "",
-    zip: ""
-  });
-  const [error, setError] = useState("");
+function Register() {
+     const [validated, setValidated] = useState(false);
 
-
-  function handleChange(e) {
-    const { name, value } = e.target;;
-    setFormData({ ...formData, [name]: value })
-  }
-
-function handleSubmit(e) {
-    e.preventDefault();
-
-    setValidated(true);
-
-    if (!formData.fullname ||
-        !formData.email ||
-        !formData.password ) {
-
-        setError("Please fill in all required fields correctly");
-        return;
+  const handleSubmit = (event) => {
+    const form = event.currentTarget;
+    if (form.checkValidity() === false) {
+      event.preventDefault();
+      event.stopPropagation();
     }
 
-    setError("");
-    setUser(formData);
-    navigate("/myaccount");
-}
-
+    setValidated(true);
+  };
+    const [registerData, setRegisterData] = useState({
+        fullName: '',
+        email: '',
+        password: '',
+    });
+    const handleChange= (e)=>   {
+        setRegisterData((prev) => {
+            const updatedRegisterData = { ... prev};
+updatedRegisterData[e.target.name] = e.target.value
+return updatedRegisterData;
+        });
+    }
+    console.log("registerData:", registerData);
     return (
-      <Form noValidate validated={validated} onSubmit={handleSubmit}>
+        <Container className="mt-4">
+            <Row>
+                <Col>
+                    <h4 className="text-center">Register</h4>
+                </Col>
+            </Row>
 
-        <Row className="mb-3">
+            <Row className="justify-content-center">
+                <Col md={6}>
+                    <Form onSubmit={handleSubmit} noValidate validated={validated}>
+                               <Form.Group className="mb-3" controlId="formBasicEmail">
+                            <Form.Label>Email address</Form.Label>
+                            <Form.Control type="text" name="fullName" placeholder="Enter full name" required onChange={handleChange} />
+                         
+                            <Form.Control.Feedback type="invalid">
+                                Please enter a valid full name.
+                            </Form.Control.Feedback>
+                        </Form.Group>
 
-          <Form.Group as={Col} md="4" controlId="validationCustom01">
-            <Form.Label>Full name</Form.Label>
-            <Form.Control
-              required
-              type="text"
-              name="fullname"
-              placeholder="Full name"
-              value={formData.fullname}
-              onChange={handleChange}
-            />
-            <Form.Control.Feedback>
-              Looks good!
-            </Form.Control.Feedback>
-          </Form.Group>
+                        <Form.Group className="mb-3" controlId="formBasicEmail">
+                            <Form.Label>Email address</Form.Label>
+                            <Form.Control type="email" name="email" placeholder="Enter email" required onChange={handleChange} />
+                            <Form.Text className="text-muted">
+                                We'll never share your email with anyone else.
+                            </Form.Text>
+                            <Form.Control.Feedback type="invalid">
+                                Please enter a valid email address.
+                            </Form.Control.Feedback>
+                        </Form.Group>
 
-          <Form.Group as={Col} md="4" controlId="validationCustom02">
-            <Form.Label>email</Form.Label>
-            <Form.Control
-              required
-              type="email"
-              name="email"
-              placeholder="enter your email"
-              value={formData.email}
-              onChange={handleChange}
-            />
-            <Form.Control.Feedback>
-              Looks good!
-            </Form.Control.Feedback>
-          </Form.Group>
+                        <Form.Group className="mb-3" controlId="formBasicPassword">
+                            <Form.Label>Password</Form.Label>
+                            <Form.Control type="password" name="password" placeholder="Password" required onChange={handleChange} />
+                            <Form.Control.Feedback type="invalid">
+                                Please enter a valid password.
+                            </Form.Control.Feedback>
+                        </Form.Group>
 
-          <Form.Group as={Col} md="4" controlId="validationCustomUsername">
-            <Form.Label>Password</Form.Label>
-            <InputGroup hasValidation>
-              <InputGroup.Text id="inputGroupPrepend">
-              </InputGroup.Text>
-
-              <Form.Control
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder=""
-                aria-describedby="inputGroupPrepend"
-                required
-              />
-
-              <Form.Control.Feedback type="invalid">
-                Please enter password.
-              </Form.Control.Feedback>
-            </InputGroup>
-          </Form.Group>
-
-        </Row>
-
-        <Row className="mb-3">
-
-          <Form.Group as={Col} md="6" controlId="validationCustom03">
-            <Form.Label>City</Form.Label>
-            <Form.Control
-              type="text"
-              name="city"
-              placeholder="City"
-              value={formData.city}
-              onChange={handleChange}
-              required
-            />
-            <Form.Control.Feedback type="invalid">
-              Please provide a valid city.
-            </Form.Control.Feedback>
-          </Form.Group>
-
-          <Form.Group as={Col} md="3" controlId="validationCustom04">
-            <Form.Label>State</Form.Label>
-            <Form.Control
-              type="text"
-              name="state"
-              placeholder="State"
-              value={formData.state}
-              onChange={handleChange}
-              required
-            />
-            <Form.Control.Feedback type="invalid">
-              Please provide a valid state.
-            </Form.Control.Feedback>
-          </Form.Group>
-
-          <Form.Group as={Col} md="3" controlId="validationCustom05">
-            <Form.Label>Zip</Form.Label>
-            <Form.Control
-              type="text"
-              name="zip"
-              placeholder="Zip"
-              value={formData.zip}
-              onChange={handleChange}
-              required
-            />
-            <Form.Control.Feedback type="invalid">
-              Please provide a valid zip.
-            </Form.Control.Feedback>
-          </Form.Group>
-
-        </Row>
-
-        <Form.Group className="mb-3">
-          <Form.Check
-            required
-            label="Agree to terms and conditions"
-            feedback="You must agree before submitting."
-            feedbackType="invalid"
-          />
-        </Form.Group>
-
-        <Button type="submit">Submit form</Button>
-
-        {error && <p className="text-danger">{error}</p>}
-
-      </Form>
+       <Form.Group className="mb-3" controlId="formBasicPassword">
+                            <Form.Label>Confirm Password</Form.Label>
+                            <Form.Control type="password" name="confirmpassword" placeholder="Confirm Password" required onChange={handleChange} />
+                            <Form.Control.Feedback type="invalid">
+                                Please enter a valid confirm password.
+                            </Form.Control.Feedback>
+                        </Form.Group>
+                        <Button variant="dark" type="submit">
+                            Register
+                        </Button>
+                    </Form>
+                </Col>
+            </Row>
+           
+        </Container>
     );
-  }
+}
 
 export default Register;
