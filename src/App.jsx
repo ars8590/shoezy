@@ -1,5 +1,5 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom';
 import Header from './components/Header.jsx'
 import ProductDetails from './pages/ProductDetails';
 import Home from './pages/Home.jsx';
@@ -11,188 +11,205 @@ import Cart from './pages/Cart.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import MyAccount from './pages/MyAccount.jsx';
+import Protect from './utils/Protect.jsx';
+import ListProduct from './admin/ListProduct.jsx';
+import AddProduct from './admin/AddProduct.jsx';
+import ListUsers from './admin/Listusers.jsx';
 //import Context from './components/Context.jsx';
 import { UserContext } from './context/UserContext.jsx';
 import { ThemeContext } from './context/ThemeContext.jsx';
+import { ToastContainer } from 'react-toastify';
 import { useState } from 'react';
 function App() {
 
-  const [user,setUser] = useState(null) ;
+  const [user, setUser] = useState(null);
   const [theme, setTheme] = useState("light");
-  
- const [cartItems, setCartItems] = useState(
-    JSON.parse(localStorage.getItem("cartItems")) || []
-);
 
-const handleAddToCart = (product) => {
+  const [cartItems, setCartItems] = useState(
+    JSON.parse(localStorage.getItem("cartItems")) || []
+  );
+
+  const handleAddToCart = (product) => {
 
     const existingItemIndex = cartItems.findIndex(
-        (it) => it.id === product.id
+      (it) => it.id === product.id
     );
 
     const updatedItems = [...cartItems];
     if (existingItemIndex !== -1) {
-        updatedItems[existingItemIndex].quantity++;
+      updatedItems[existingItemIndex].quantity++;
     } else {
-        updatedItems.push({ ...product, quantity: 1 });
+      updatedItems.push({ ...product, quantity: 1 });
     }
 
     setCartItems(updatedItems);
 
     localStorage.setItem("cartItems", JSON.stringify(updatedItems));
-}
-const toggleTheme = () => {
-   if (theme === "light") {
-        setTheme("dark");
+  }
+  const toggleTheme = () => {
+    if (theme === "light") {
+      setTheme("dark");
     } else {
-        setTheme("light");
+      setTheme("light");
     }
-}
+  }
 
-const products = [
-  {
-    id: 1,
-    name: "Nike Air Max",
-    brand: "Nike",
-    category: "Sneakers",
-    price: 8999,
-    rating: 4.8,
-    stock: 15,
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
-  },
-  {
-    id: 2,
-    name: "Adidas Ultraboost",
-    brand: "Adidas",
-    category: "Running Shoes",
-    price: 10999,
-    rating: 4.7,
-    stock: 20,
-    image: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=500"
-  },
-  {
-    id: 3,
-    name: "Classic White Sneakers",
-    brand: "Puma",
-    category: "Sneakers",
-    price: 3499,
-    rating: 4.5,
-    stock: 30,
-    image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500"
-  },
-  {
-    id: 4,
-    name: "Air Jordan High",
-    brand: "Jordan",
-    category: "Basketball Shoes",
-    price: 12999,
-    rating: 4.9,
-    stock: 10,
-    image: "https://images.unsplash.com/photo-1552346154-21d32810aba3?w=500"
-  },
-  {
-    id: 5,
-    name: "Nike Running Shoes",
-    brand: "Nike",
-    category: "Running Shoes",
-    price: 5999,
-    rating: 4.6,
-    stock: 25,
-    image: "https://images.unsplash.com/photo-1539185441755-769473a23570?w=500"
-  },
-  {
-    id: 6,
-    name: "Canvas Casual Shoes",
-    brand: "Converse",
-    category: "Casual Shoes",
-    price: 2999,
-    rating: 4.4,
-    stock: 18,
-    image: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=500"
-  },
-  {
-    id: 7,
-    name: "New Balance 574",
-    brand: "New Balance",
-    category: "Sneakers",
-    price: 7499,
-    rating: 4.7,
-    stock: 12,
-    image: "https://images.unsplash.com/photo-1539185441755-769473a23570?w=500"
-  },
-  {
-    id: 8,
-    name: "Puma Sports Shoes",
-    brand: "Puma",
-    category: "Sports Shoes",
-    price: 4599,
-    rating: 4.3,
-    stock: 22,
-    image: "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=500"
-  },
-  {
-    id: 9,
-    name: "High Top Sneakers",
-    brand: "Converse",
-    category: "Sneakers",
-    price: 3999,
-    rating: 4.5,
-    stock: 16,
-    image: "https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?w=500"
-  },
-  {
-    id: 10,
-    name: "Adidas Street Shoes",
-    brand: "Adidas",
-    category: "Casual Shoes",
-    price: 5499,
-    rating: 4.6,
-    stock: 14,
-    image: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=500"
-  }];
+  const products = [
+    {
+      id: 1,
+      name: "Nike Air Max",
+      brand: "Nike",
+      category: "Sneakers",
+      price: 8999,
+      rating: 4.8,
+      stock: 15,
+      image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+    },
+    {
+      id: 2,
+      name: "Adidas Ultraboost",
+      brand: "Adidas",
+      category: "Running Shoes",
+      price: 10999,
+      rating: 4.7,
+      stock: 20,
+      image: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=500"
+    },
+    {
+      id: 3,
+      name: "Classic White Sneakers",
+      brand: "Puma",
+      category: "Sneakers",
+      price: 3499,
+      rating: 4.5,
+      stock: 30,
+      image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500"
+    },
+    {
+      id: 4,
+      name: "Air Jordan High",
+      brand: "Jordan",
+      category: "Basketball Shoes",
+      price: 12999,
+      rating: 4.9,
+      stock: 10,
+      image: "https://images.unsplash.com/photo-1552346154-21d32810aba3?w=500"
+    },
+    {
+      id: 5,
+      name: "Nike Running Shoes",
+      brand: "Nike",
+      category: "Running Shoes",
+      price: 5999,
+      rating: 4.6,
+      stock: 25,
+      image: "https://images.unsplash.com/photo-1539185441755-769473a23570?w=500"
+    },
+    {
+      id: 6,
+      name: "Canvas Casual Shoes",
+      brand: "Converse",
+      category: "Casual Shoes",
+      price: 2999,
+      rating: 4.4,
+      stock: 18,
+      image: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=500"
+    },
+    {
+      id: 7,
+      name: "New Balance 574",
+      brand: "New Balance",
+      category: "Sneakers",
+      price: 7499,
+      rating: 4.7,
+      stock: 12,
+      image: "https://images.unsplash.com/photo-1539185441755-769473a23570?w=500"
+    },
+    {
+      id: 8,
+      name: "Puma Sports Shoes",
+      brand: "Puma",
+      category: "Sports Shoes",
+      price: 4599,
+      rating: 4.3,
+      stock: 22,
+      image: "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=500"
+    },
+    {
+      id: 9,
+      name: "High Top Sneakers",
+      brand: "Converse",
+      category: "Sneakers",
+      price: 3999,
+      rating: 4.5,
+      stock: 16,
+      image: "https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?w=500"
+    },
+    {
+      id: 10,
+      name: "Adidas Street Shoes",
+      brand: "Adidas",
+      category: "Casual Shoes",
+      price: 5499,
+      rating: 4.6,
+      stock: 14,
+      image: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=500"
+    }];
 
   return (
-    
-  <UserContext.Provider value={{ user, setUser }}>
+
+    <UserContext.Provider value={{ user, setUser }}>
       <BrowserRouter>
-         <ThemeContext.Provider value={{ theme, toggleTheme }}>
+        <ThemeContext.Provider value={{ theme, toggleTheme }}>
 
-                <div data-bs-theme={theme}
-                     className="min-vh-100 bg-body text-body">
-      
-      <Header cartItems={cartItems} />
-     
+          <div data-bs-theme={theme}
+            className="min-vh-100 bg-body text-body">
 
-      <Routes>
-       <Route path="/" element={
-    <Home
-       products={products}
-        handleAddToCart={handleAddToCart}
-    />
-} />
-<Route
-    path="/details/:productId"
-    element={
-        <ProductDetails
-            products={products}
-            handleAddToCart={handleAddToCart}
-        />
-    }
-/>
-        <Route path="/about" element={<About />} />
-         <Route path="/contact" element={<Contact />} />
-         <Route path="/cart" element={<Cart cartItems={cartItems} />} />
-         <Route path="/login" element={<Login />} />
-         <Route path="/register" element={<Register setUser={setUser}/>} />
-         <Route path="/myaccount" element={<MyAccount user={user}/>} />
-      </Routes>
-      <Footer/>
-    </div>
-      </ThemeContext.Provider>
-        
+            <Header cartItems={cartItems} />
+
+
+            <Routes>
+              <Route path="/" element={
+                <Home
+                  products={products}
+                  handleAddToCart={handleAddToCart}
+                />
+              } />
+              <Route
+                path="/details/:productId"
+                element={
+                  <ProductDetails
+                    products={products}
+                    handleAddToCart={handleAddToCart}
+                  />
+                }
+              />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/cart" element={<Cart cartItems={cartItems} />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register setUser={setUser} />} />
+              <Route path="/myaccount" element={<MyAccount user={user} />} />
+              <Route element={<Protect />}>
+              <Route path="/admin" element={<Outlet />}>
+                <Route
+                  path="list-products"
+                  element={<ListProduct products={products} />}
+                />
+                <Route path="add-product" element={<AddProduct />} />
+                <Route path = "users" element={<ListUsers/>}/>
       
-    
-    </BrowserRouter>
+              </Route>
+             </Route>
+            </Routes>
+            <Footer />
+            <ToastContainer />
+          </div>
+        </ThemeContext.Provider>
+
+
+
+      </BrowserRouter>
     </UserContext.Provider>
   );
 }

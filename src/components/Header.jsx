@@ -4,17 +4,28 @@ import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
 import { IoBagOutline } from "react-icons/io5";
 import NavDropdown from 'react-bootstrap/NavDropdown';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import './Header.css';
 import { UserContext } from '../context/UserContext';
 import { ThemeContext } from '../context/ThemeContext';
+import { useDispatch, useSelector } from 'react-redux';
+import { userLogout } from '../redux/userSlice';
 
 
 function Header({ cartItems }) {
   const {user}=useContext(UserContext);
+   const { setUser } = useContext(UserContext);
   const { theme, toggleTheme } = useContext(ThemeContext);
-
+  const isAuthenticated = useSelector((state) => state.userState.isAuthenticated);
+const dispatch = useDispatch();
+const navigate = useNavigate();
 let buttonText;
+
+function handleLogout() {
+  dispatch(userLogout());
+  setUser(null);
+  navigate('/login', { replace: true });
+}
 
 if (theme === "light") {
     buttonText = "Dark Mode";
@@ -45,25 +56,32 @@ if (theme === "light") {
             </NavDropdown>
           </Nav>
            <Nav className="ms-auto">
-<Nav.Link as={Link} to="/login">
+{!isAuthenticated && (
+  <Nav.Link as={Link} to="/login">
     Login
 </Nav.Link>
-<Nav.Link as={Link} to = "/myaccount">user: {user?.fullname}</Nav.Link>
-<Nav.Link as={Link} to ="/register">Register</Nav.Link>
+)}
+{/* <Nav.Link as={Link} to = "/myaccount">user: {user?.fullname}</Nav.Link>
+<Nav.Link as={Link} to ="/register">Register</Nav.Link> */}
           <Nav.Link as={Link} to="/cart" className="position-relative">
             <IoBagOutline size={20}/>
             <span className="cart-count">
     {cartItems.length}
 </span>
-              </Nav.Link>
+ </Nav.Link>
 
-          
-              <NavDropdown title="Profile">
-              <NavDropdown.Item as= {Link} to = "/myaccount">My Account</NavDropdown.Item>
+          {isAuthenticated && (
+  <NavDropdown title="Profile">
+    <NavDropdown.Item as={Link} to="/myaccount">
+      My Account
+    </NavDropdown.Item>
               <NavDropdown.Item>My Orders</NavDropdown.Item>
               <NavDropdown.Divider />
-              <NavDropdown.Item>Logout</NavDropdown.Item>
+       <NavDropdown.Item as="button" type="button" onClick={handleLogout}>
+  Logout
+</NavDropdown.Item>
             </NavDropdown>
+)}
             <button onClick={toggleTheme} className="btn btn-secondary">
     {buttonText}
 </button>
@@ -71,7 +89,8 @@ if (theme === "light") {
         </Navbar.Collapse>
       </Container>
     </Navbar>
-  );
-}
+          );
+        }
+
 
 export default Header;
