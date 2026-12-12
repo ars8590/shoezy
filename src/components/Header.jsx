@@ -84,6 +84,7 @@ function Header() {
 
                         {isAuthenticated && (
                             <NavDropdown
+                                className="ms-3"
                                 title={user?.fullName?.[0]?.toUpperCase() || "Profile"}
                                 align="end"
                             >
