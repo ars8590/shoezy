@@ -1,8 +1,10 @@
 import { Button, Col, Container, Image, ListGroup, Row } from 'react-bootstrap';
+import { useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 
-function ProductDetails({ products, handleAddToCart }) {
+function ProductDetails({  handleAddToCart }) {
 
+    const {products} = useSelector ((state)=>state.productState);
     const { productId } = useParams();
 
     const product = products.find(

@@ -1,8 +1,15 @@
 import { Container, Form, Table } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
 import { changeUserRole } from '../redux/userSlice';
+import { changeUserStatus } from "../redux/userSlice";
 import { toast } from 'react-toastify';
 function ListUsers() {
+  const handleStatusChange = (id) => {
+
+    dispatch(changeUserStatus(id));
+
+    toast.success("User status changed successfully!");
+};
   const users = useSelector((state) => state.userState.users);
   const dispatch = useDispatch();
 
@@ -45,7 +52,15 @@ function ListUsers() {
                   <option value="user">User</option>
                 </Form.Select>
               </td>
-              <td>{user.status === false ? 'Inactive' : 'Active'}</td>
+             <td>
+    <Form.Check
+        type="switch"
+        id={`status-${user.id}`}
+        checked={user.status !== false}
+        label={user.status !== false ? "Active" : "Inactive"}
+        onChange={() => handleStatusChange(user.id)}
+    />
+</td>
             </tr>
           ))}
         </tbody>

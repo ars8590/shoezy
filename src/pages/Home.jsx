@@ -2,7 +2,12 @@ import { Container, Row } from 'react-bootstrap';
 
 import ProductCard from '../components/ProductCard';
 import HeroCarousel from '../components/HeroCarousel.jsx';
-function Home({ products, handleAddToCart })  {
+import { useSelector } from 'react-redux';
+function Home({ handleAddToCart }) {
+
+    const { products } = useSelector(
+        (state) => state.productState
+    );
 
   return (
     <>

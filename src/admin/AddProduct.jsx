@@ -3,12 +3,15 @@ import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import * as formik from 'formik';
 import * as yup from 'yup';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { addProduct } from '../redux/productSlice';
 
 function AddProduct() {
+    const { user } = useSelector(
+    (state) => state.userState
+);
 
     const { Formik } = formik;
     const dispatch = useDispatch();
@@ -38,12 +41,13 @@ function AddProduct() {
     const handleAddProduct = (values) => {
 
         const product = { ...values, id: Date.now() };
+           values.sellerId = user.role === "seller" ? user.id : null;
 
         dispatch(addProduct(product));
 
         toast.success("Product added successfully!");
 
-        navigate("/admin/list-products");
+        navigate("/products/list");
     };
 
     return (

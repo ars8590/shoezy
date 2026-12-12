@@ -10,16 +10,21 @@ import Contact from './pages/contact.jsx';
 import Cart from './pages/Cart.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
-import MyAccount from './pages/MyAccount.jsx';
+
+import Unauthorized from './pages/Unauthorized.jsx';
 import Protect from './utils/Protect.jsx';
 import ListProduct from './admin/ListProduct.jsx';
 import AddProduct from './admin/AddProduct.jsx';
-import ListUsers from './admin/Listusers.jsx';
-//import Context from './components/Context.jsx';
-import { UserContext } from './context/UserContext.jsx';
-import { ThemeContext } from './context/ThemeContext.jsx';
+import EditProduct from './admin/EditProduct.jsx';
+import ListUsers from './admin/Listusers.jsx'
+import Dashboard from "./admin/Dashboard.jsx";
+
+
+
 import { ToastContainer } from 'react-toastify';
 import { useState } from 'react';
+import PublicLayout from './layout/PublicLayout.jsx';
+import AdminLayout from './layout/AdminLayout.jsx';
 function App() {
 
   const [user, setUser] = useState(null);
@@ -158,59 +163,87 @@ function App() {
 
   return (
 
-    <UserContext.Provider value={{ user, setUser }}>
-      <BrowserRouter>
-        <ThemeContext.Provider value={{ theme, toggleTheme }}>
 
-          <div data-bs-theme={theme}
-            className="min-vh-100 bg-body text-body">
-
-            <Header cartItems={cartItems} />
+    <BrowserRouter>
 
 
-            <Routes>
-              <Route path="/" element={
-                <Home
-                  products={products}
-                  handleAddToCart={handleAddToCart}
-                />
-              } />
-              <Route
-                path="/details/:productId"
-                element={
-                  <ProductDetails
-                    products={products}
-                    handleAddToCart={handleAddToCart}
-                  />
-                }
-              />
-              <Route path="/about" element={<About />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/cart" element={<Cart cartItems={cartItems} />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register setUser={setUser} />} />
-              <Route path="/myaccount" element={<MyAccount user={user} />} />
-              <Route element={<Protect />}>
-              <Route path="/admin" element={<Outlet />}>
-                <Route
-                  path="list-products"
-                  element={<ListProduct products={products} />}
-                />
-                <Route path="add-product" element={<AddProduct />} />
-                <Route path = "users" element={<ListUsers/>}/>
-      
-              </Route>
-             </Route>
-            </Routes>
-            <Footer />
-            <ToastContainer />
-          </div>
-        </ThemeContext.Provider>
+     
+
+
+      <Routes>
+        <Route element ={ <PublicLayout/>}>
+        <Route
+          path="/"
+          element={
+            <Home handleAddToCart={handleAddToCart} />
+          }
+        />
+        <Route
+          path="/details/:productId"
+          element={
+            <ProductDetails
+              products={products}
+              handleAddToCart={handleAddToCart}
+            />
+          }
+        />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/cart" element={<Cart cartItems={cartItems} />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register/>} />
+       </Route>
+        <Route element={<Protect allowedRoles={["admin", "seller"]} />}>
+
+          <Route path="/products/" element={<AdminLayout />}>
+
+            <Route path="list" element={<ListProduct />} />
+
+            <Route path="add" element={<AddProduct />} />
+            <Route path="edit/:id" element={<EditProduct />} />
+
+          </Route>
+
+        </Route>
+
+
+        <Route element={<Protect allowedRoles={["admin"]} />}>
+
+          <Route path="/admin/" element={<AdminLayout />}>
+
+            <Route path="users" element={<ListUsers />} />
+
+          </Route>
+
+        </Route>
+        
+<Route element={<Protect allowedRoles={["admin", "seller", "user"]} />}>
+
+    <Route element={<AdminLayout />}>
+
+        <Route
+            path="/dashboard"
+            element={<Dashboard cartItems={cartItems} />}
+        />
+
+    </Route>
+
+</Route>
+
+        <Route element={<Protect />}>
+
+          <Route path="/unauthorized" element={<Unauthorized />} />
+
+        </Route>
+      </Routes>
+     
+      <ToastContainer />
 
 
 
-      </BrowserRouter>
-    </UserContext.Provider>
+
+    </BrowserRouter>
+
   );
 }
 

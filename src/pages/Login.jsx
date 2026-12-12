@@ -58,6 +58,9 @@ function Login() {
             toast.error("Invalid credentials!");
             return;
         }
+        if (user.status === false){
+            toast.error("Your account  is not active. contact admin!!")
+        }
 
         dispatch(userLogin(user));
 

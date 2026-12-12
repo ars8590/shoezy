@@ -38,6 +38,7 @@ function Register() {
 
     values.id = Date.now();
     values.role = "user";
+    values.status = true;
     delete values.confirmPassword;
 
     dispatch(userRegister(values));
