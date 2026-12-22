@@ -10,7 +10,10 @@ import Contact from './pages/contact.jsx';
 import Cart from './pages/Cart.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
-
+import Products from "./pages/Products";
+import Checkout from "./pages/Checkout";
+import OrderSuccess from "./pages/OrderSuccess";
+import MyAccount from './pages/MyAccount.jsx';
 import Unauthorized from './pages/Unauthorized.jsx';
 import Protect from './utils/Protect.jsx';
 import ListProduct from './admin/ListProduct.jsx';
@@ -189,9 +192,17 @@ function App() {
         />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
-        <Route path="/cart" element={<Cart cartItems={cartItems} />} />
+        <Route path="/cart" element={<Cart />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register/>} />
+        <Route path="/list" element={<Products />} />
+        <Route element={<Protect />}>
+
+    <Route path="/checkout" element={<Checkout />} />
+     <Route path="/order-success" element={<OrderSuccess/>}/>
+       <Route path="/myaccount" element={<MyAccount />} />
+
+</Route>
        </Route>
         <Route element={<Protect allowedRoles={["admin", "seller"]} />}>
 
@@ -221,10 +232,7 @@ function App() {
 
     <Route element={<AdminLayout />}>
 
-        <Route
-            path="/dashboard"
-            element={<Dashboard cartItems={cartItems} />}
-        />
+        <Route path="/dashboard" element={<Dashboard />} />
 
     </Route>
 
@@ -233,8 +241,10 @@ function App() {
         <Route element={<Protect />}>
 
           <Route path="/unauthorized" element={<Unauthorized />} />
+         
 
         </Route>
+    
       </Routes>
      
       <ToastContainer />

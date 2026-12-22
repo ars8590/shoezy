@@ -53,13 +53,14 @@ if (!product) {
 
 const handleEditProduct = (values) => {
 
-    const updatedProduct = {
-        ...product,
-        ...values,
-        id: Number(id)
-    };
+  const updatedProduct = {
+    ...product,
+    ...values,
+    id: Number(id),
+    sellerId: product.sellerId
+};
 
-    dispatch(editProduct(updatedProduct));
+dispatch(editProduct(updatedProduct));
 
     toast.success("Product updated successfully!");
 

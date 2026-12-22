@@ -11,7 +11,9 @@ import './Header.css';
 
 function Header() {
 
-    const cartItems = [];
+   const { cartItems } = useSelector(
+    (state) => state.productState
+);
 
     const { isAuthenticated, user } = useSelector(
         (state) => state.userState
@@ -46,8 +48,7 @@ function Header() {
                         <Nav.Link as={Link} to="/">
                             Home
                         </Nav.Link>
-
-                        <Nav.Link href="#link">
+<Nav.Link as={Link} to="/list">
                             Products
                         </Nav.Link>
 

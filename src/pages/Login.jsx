@@ -59,7 +59,8 @@ function Login() {
             return;
         }
         if (user.status === false){
-            toast.error("Your account  is not active. contact admin!!")
+            toast.error("Your account  is not active. contact admin!!");
+            return;
         }
 
         dispatch(userLogin(user));

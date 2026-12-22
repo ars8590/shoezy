@@ -38,17 +38,20 @@ function AddProduct() {
             .integer("Enter a whole number")
     });
 
-    const handleAddProduct = (values) => {
+   const handleAddProduct = (values) => {
 
-        const product = { ...values, id: Date.now() };
-           values.sellerId = user.role === "seller" ? user.id : null;
-
-        dispatch(addProduct(product));
-
-        toast.success("Product added successfully!");
-
-        navigate("/products/list");
+    const product = {
+        ...values,
+        id: Date.now(),
+        sellerId: user.role === "seller" ? user.id : null
     };
+
+    dispatch(addProduct(product));
+
+    toast.success("Product added successfully!");
+
+    navigate("/products/list");
+};
 
     return (
         <Container className="mt-4">

@@ -6,7 +6,7 @@ import { IoMenu } from "react-icons/io5";
 import SideNav from "../admin/components/SideNav.jsx";
 import Footer from "../components/Footer.jsx";
 import MainNav from "../admin/components/MainNav.jsx";
-import Dashboard from "../admin/Dashboard.jsx";
+
 function AdminLayout() {
 
     const [sidebarOpen, setSidebarOpen] = useState(true);
