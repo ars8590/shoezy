@@ -3,7 +3,7 @@ import { Outlet } from "react-router-dom";
 import { useState } from "react";
 import { Offcanvas } from "react-bootstrap";
 
-import SideNav from "../admin/components/SIdeNav.jsx";
+import SideNav from "../admin/components/SideNav.jsx";
 import Footer from "../components/Footer.jsx";
 import MainNav from "../admin/components/MainNav.jsx";
 
