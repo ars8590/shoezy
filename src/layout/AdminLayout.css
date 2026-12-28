@@ -1,0 +1,47 @@
+
+.admin-layout {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+
+.admin-sidebar-slot {
+    flex: 0 0 250px;
+    width: 250px;
+    min-width: 250px;
+}
+
+.admin-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+.admin-page {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+}
+
+
+.offcanvas .admin-sidebar {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    min-height: 100%;
+}
+
+@media (max-width: 991.98px) {
+    .admin-sidebar-slot {
+        display: none;
+    }
+
+    .admin-main {
+        width: 100%;
+    }
+}
