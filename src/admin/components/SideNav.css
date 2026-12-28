@@ -1,9 +1,18 @@
+
 .admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
     width: 250px;
     min-width: 250px;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
     background-color: #181818;
     color: white;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    z-index: 1000;
 }
 
 .sidebar-brand {
@@ -54,7 +63,6 @@
 .admin-sidebar .nav-link.disabled {
     color: #777;
 }
-
 
 .admin-sidebar hr {
     border-color: #777;
