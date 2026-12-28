@@ -1,22 +1,37 @@
+
 import Container from 'react-bootstrap/Container';
 import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
 import NavDropdown from 'react-bootstrap/NavDropdown';
+
 import { IoBagOutline } from "react-icons/io5";
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+
 import { userLogout } from '../redux/userSlice';
 import { toast } from 'react-toastify';
+
 import './Header.css';
 
 function Header() {
 
-   const { cartItems } = useSelector(
-    (state) => state.productState
-);
-
-    const { isAuthenticated, user } = useSelector(
+    const { user, isAuthenticated } = useSelector(
         (state) => state.userState
+    );
+
+    const { cartItemsByUser } = useSelector(
+        (state) => state.productState
+    );
+
+    // Get current user's cart
+    const userId = user?.id || "guest";
+
+    const cartItems = cartItemsByUser[userId] || [];
+
+    // Calculate total quantity
+    const cartCount = cartItems.reduce(
+        (total, item) => total + item.quantity,
+        0
     );
 
     const dispatch = useDispatch();
@@ -33,6 +48,7 @@ function Header() {
 
     return (
         <Navbar expand="lg" className="shoezynavbar">
+
             <Container>
 
                 <Navbar.Brand as={Link} to="/">
@@ -48,7 +64,8 @@ function Header() {
                         <Nav.Link as={Link} to="/">
                             Home
                         </Nav.Link>
-<Nav.Link as={Link} to="/list">
+
+                        <Nav.Link as={Link} to="/list">
                             Products
                         </Nav.Link>
 
@@ -75,18 +92,22 @@ function Header() {
                             to="/cart"
                             className="position-relative"
                         >
+
                             <IoBagOutline size={20} />
 
                             <span className="cart-count">
-                                {cartItems.length}
+                                {cartCount}
                             </span>
 
                         </Nav.Link>
 
                         {isAuthenticated && (
+
                             <NavDropdown
                                 className="ms-3"
-                                title={user?.fullName?.[0]?.toUpperCase() || "Profile"}
+                                title={
+                                    user?.fullName?.[0]?.toUpperCase() || "Profile"
+                                }
                                 align="end"
                             >
 
@@ -116,6 +137,7 @@ function Header() {
                                 </NavDropdown.Item>
 
                             </NavDropdown>
+
                         )}
 
                     </Nav>
@@ -123,6 +145,7 @@ function Header() {
                 </Navbar.Collapse>
 
             </Container>
+
         </Navbar>
     );
 }

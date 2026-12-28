@@ -1,9 +1,19 @@
-import { Container, Row, Col, Image, Button, Form, InputGroup } from 'react-bootstrap';
+
+import {
+    Container,
+    Row,
+    Col,
+    Image,
+    Button,
+    Form,
+    InputGroup,
+    Modal,
+    Table
+} from "react-bootstrap";
+
 import { MdDeleteOutline } from "react-icons/md";
-import Table from 'react-bootstrap/Table';
 import { useDispatch, useSelector } from "react-redux";
 import { useState } from "react";
-import { Modal } from "react-bootstrap";
 import { toast } from "react-toastify";
 import {
     incrementItemQuantity,
@@ -11,48 +21,73 @@ import {
     deleteCartItem
 } from "../redux/productSlice";
 import { Link } from "react-router-dom";
+
 function Cart() {
-    const { cartItems } = useSelector(
-    (state) => state.productState
-);
-const dispatch = useDispatch();
-const [show, setShow] = useState(false);
 
+    const dispatch = useDispatch();
 
-const [deleteCartItemId, setDeleteCartItemId] = useState(null);
-const handleClose = () => setShow(false);
+    const { user, isAuthenticated } = useSelector(
+        (state) => state.userState
+    );
 
-const handleShow = (id) => {
+    const { cartItemsByUser } = useSelector(
+        (state) => state.productState
+    );
 
-    setDeleteCartItemId(id);
+    // Get current user's cart
+    const userId = user?.id || "guest";
 
-    setShow(true);
+    const cartItems = cartItemsByUser[userId] || [];
 
-};
-const handleDeleteCartItem = () => {
+    const [show, setShow] = useState(false);
+    const [deleteCartItemId, setDeleteCartItemId] = useState(null);
 
-    dispatch(deleteCartItem(deleteCartItemId));
+    const handleClose = () => setShow(false);
 
-    toast.success("Item removed from cart successfully!");
+    const handleShow = (id) => {
+        setDeleteCartItemId(id);
+        setShow(true);
+    };
 
-    handleClose();
+    // DELETE CART ITEM
+    const handleDeleteCartItem = () => {
 
-};
-const handleCartItemIncrement = (id) => {
+        dispatch(deleteCartItem({
+            userId,
+            productId: deleteCartItemId
+        }));
 
-    dispatch(incrementItemQuantity(id));
+        toast.success("Item removed from cart successfully!");
 
-};
-const handleCartItemDecrement = (id) => {
+        handleClose();
+    };
 
-    dispatch(decrementItemQuantity(id));
+    // INCREMENT QUANTITY
+    const handleCartItemIncrement = (id) => {
 
-};
-const totalPrice = cartItems.reduce(
-    (total, item) => total + (item.price * item.quantity),
-    0
-);
-const {isAuthenticated} = useSelector((state)=> state.userState)
+        dispatch(incrementItemQuantity({
+            userId,
+            productId: id
+        }));
+
+    };
+
+    // DECREMENT QUANTITY
+    const handleCartItemDecrement = (id) => {
+
+        dispatch(decrementItemQuantity({
+            userId,
+            productId: id
+        }));
+
+    };
+
+    // TOTAL PRICE
+    const totalPrice = cartItems.reduce(
+        (total, item) => total + (Number(item.price) * item.quantity),
+        0
+    );
+
     return (
         <Container className="mt-4">
 
@@ -63,8 +98,10 @@ const {isAuthenticated} = useSelector((state)=> state.userState)
             </Row>
 
             <Row>
+
                 <Col>
                     <Table striped bordered hover responsive>
+
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -77,123 +114,155 @@ const {isAuthenticated} = useSelector((state)=> state.userState)
                         </thead>
 
                         <tbody>
-                            {cartItems.map((item, i) => (
-                                <tr key={i}>
-                                    <td>{i + 1}</td>
 
-                                    <td>
-                                        <Image
-                                            src={item.image}
-                                            width={100}
-                                            alt={item.name}
-                                        />
-                                    </td>
+                            {cartItems.length > 0 ? (
 
-                                    <td>{item.name}</td>
+                                cartItems.map((item, i) => (
 
-                                    <td>₹{item.price}</td>
+                                    <tr key={item.id}>
 
-                                   <td className="cart-item-quantity">
+                                        <td>{i + 1}</td>
 
-    <InputGroup className="mb-3">
+                                        <td>
+                                            <Image
+                                                src={item.image}
+                                                width={100}
+                                                alt={item.name}
+                                            />
+                                        </td>
 
-        <Button
-            disabled={item.quantity < 2 ? true : false}
-            variant="outline-danger"
-            onClick={() => handleCartItemDecrement(item.id)}
-        >
-            -
-        </Button>
+                                        <td>{item.name}</td>
 
-        <Form.Control
-            value={item.quantity}
-            readOnly
-        />
+                                        <td>₹{item.price}</td>
 
-        <Button
-            variant="outline-success"
-            onClick={() => handleCartItemIncrement(item.id)}
-        >
-            +
-        </Button>
+                                        <td className="cart-item-quantity">
 
-    </InputGroup>
+                                            <InputGroup className="mb-3">
 
-</td>
+                                                <Button
+                                                    disabled={item.quantity <= 1}
+                                                    variant="outline-danger"
+                                                    onClick={() =>
+                                                        handleCartItemDecrement(item.id)
+                                                    }
+                                                >
+                                                    -
+                                                </Button>
 
-                                    <td>
-                                        <Button variant="danger">
-                                         <MdDeleteOutline
-    size={22}
-  
-    style={{ cursor: "pointer" }}
-    onClick={() => handleShow(item.id)}
-/>
-                                        </Button>
+                                                <Form.Control
+                                                    value={item.quantity}
+                                                    readOnly
+                                                />
+
+                                                <Button
+                                                    variant="outline-success"
+                                                    onClick={() =>
+                                                        handleCartItemIncrement(item.id)
+                                                    }
+                                                >
+                                                    +
+                                                </Button>
+
+                                            </InputGroup>
+
+                                        </td>
+
+                                        <td>
+
+                                            <Button
+                                                variant="danger"
+                                                onClick={() => handleShow(item.id)}
+                                            >
+                                                <MdDeleteOutline size={22} />
+                                            </Button>
+
+                                        </td>
+
+                                    </tr>
+
+                                ))
+
+                            ) : (
+
+                                <tr>
+                                    <td colSpan="6" className="text-center py-4">
+                                        Your cart is empty.
                                     </td>
                                 </tr>
-                            ))}
+
+                            )}
+
                         </tbody>
+
                     </Table>
                 </Col>
-                    <Col md={3}>
 
-        <h5 className="mt-5">
-            Total Price: ₹{totalPrice}
-        </h5>
-{isAuthenticated?(
-      <Button
-    as={Link}
-    to="/checkout"
-    variant="success"
-    className="w-100 mt-4"
->
-    Checkout
-</Button>):(
-      <Button
-    as={Link}
-    to="/login"
-    variant="warning"
-    className="w-100 mt-4 mb-3"
->
-    Login To Checkout
-</Button>)}
+                <Col md={3}>
 
+                    <h5 className="mt-5">
+                        Total Price: ₹{totalPrice}
+                    </h5>
 
+                    {isAuthenticated ? (
 
+                        <Button
+                            as={Link}
+                            to="/checkout"
+                            variant="success"
+                            className="w-100 mt-4"
+                            disabled={cartItems.length === 0}
+                        >
+                            Checkout
+                        </Button>
 
-    </Col>
+                    ) : (
+
+                        <Button
+                            as={Link}
+                            to="/login"
+                            variant="warning"
+                            className="w-100 mt-4 mb-3"
+                        >
+                            Login To Checkout
+                        </Button>
+
+                    )}
+
+                </Col>
+
             </Row>
+
+            {/* DELETE CONFIRMATION MODAL */}
+
             <Modal show={show} onHide={handleClose} centered>
 
-    <Modal.Header closeButton>
-        <Modal.Title>Remove Cart Item</Modal.Title>
-    </Modal.Header>
+                <Modal.Header closeButton>
+                    <Modal.Title>Remove Cart Item</Modal.Title>
+                </Modal.Header>
 
-    <Modal.Body>
-        Are you sure you want to remove this item from your cart?
-    </Modal.Body>
+                <Modal.Body>
+                    Are you sure you want to remove this item from your cart?
+                </Modal.Body>
 
-    <Modal.Footer>
+                <Modal.Footer>
 
-        <Button
-            variant="secondary"
-            onClick={handleClose}
-        >
-            Cancel
-        </Button>
+                    <Button
+                        variant="secondary"
+                        onClick={handleClose}
+                    >
+                        Cancel
+                    </Button>
 
-        <Button
-            variant="danger"
-            onClick={handleDeleteCartItem}
-        >
-            Delete
-        </Button>
+                    <Button
+                        variant="danger"
+                        onClick={handleDeleteCartItem}
+                    >
+                        Delete
+                    </Button>
 
-    </Modal.Footer>
+                </Modal.Footer>
 
-</Modal>
-
+            </Modal>
 
         </Container>
     );

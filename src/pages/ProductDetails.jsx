@@ -1,10 +1,23 @@
-import { Button, Col, Container, Image, ListGroup, Row } from 'react-bootstrap';
+
+import {
+    Button,
+    Col,
+    Container,
+    Image,
+    ListGroup,
+    Row
+} from 'react-bootstrap';
+
 import { useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
-function ProductDetails({  handleAddToCart }) {
+function ProductDetails({ handleAddToCart }) {
 
-    const {products} = useSelector ((state)=>state.productState);
+    const { products } = useSelector(
+        (state) => state.productState
+    );
+
     const { productId } = useParams();
 
     const product = products.find(
@@ -19,19 +32,34 @@ function ProductDetails({  handleAddToCart }) {
         );
     }
 
+    const handleClick = () => {
+
+        handleAddToCart(product);
+
+        toast.success("Item added to cart!");
+
+    };
+
     return (
+
         <Container className="mt-4">
+
             <Row>
+
                 <Col md={5}>
+
                     <Image
                         className="w-100"
                         src={product.image}
                         alt={product.name}
                     />
+
                 </Col>
 
                 <Col md={7}>
+
                     <ListGroup>
+
                         <ListGroup.Item>
                             <h3>{product.name}</h3>
                         </ListGroup.Item>
@@ -49,17 +77,24 @@ function ProductDetails({  handleAddToCart }) {
                         </ListGroup.Item>
 
                         <ListGroup.Item>
+
                             <Button
                                 variant="dark"
-                                onClick={handleAddToCart}
+                                onClick={handleClick}
                             >
                                 Add To Cart
                             </Button>
+
                         </ListGroup.Item>
+
                     </ListGroup>
+
                 </Col>
+
             </Row>
+
         </Container>
+
     );
 }
 

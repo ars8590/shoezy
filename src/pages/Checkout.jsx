@@ -1,25 +1,36 @@
-import { Col, Container, Row, Button, Card, Form, ListGroup, Toast } from "react-bootstrap";
-import * as formik from 'formik';
-import * as yup from 'yup';
+
+import { Col, Container, Row, Button, Card, Form, ListGroup } from "react-bootstrap";
+import * as formik from "formik";
+import * as yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
 import { createOrder } from "../redux/orderSlice";
 import { toast } from "react-toastify";
 import { clearCart } from "../redux/productSlice";
 import { useNavigate } from "react-router-dom";
-const Checkout = () => {
-    const { cartItems } = useSelector((state) => state.productState);
-const {user} = useSelector((state)=>state.userState)
-const totalPrice = cartItems.reduce(
-    (total, item) => total + (item.price * item.quantity),
 
-    0
-);
-const dispatch = useDispatch();
-const navigate = useNavigate();
+const Checkout = () => {
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
     const { Formik } = formik;
 
-    const schema = yup.object().shape({
+    // Get current user
+    const { user } = useSelector((state) => state.userState);
 
+    // Get carts belonging to all users
+    const { cartItemsByUser } = useSelector(
+        (state) => state.productState
+    );
+
+    // Select only the current user's cart
+    const userId = user?.id || "guest";
+    const cartItems = cartItemsByUser?.[userId] || [];
+
+    const totalPrice = cartItems.reduce(
+        (total, item) => total + item.price * item.quantity,
+        0
+    );
+
+    const schema = yup.object().shape({
         fullname: yup.string().required("Fullname is required"),
 
         phone: yup.string()
@@ -32,96 +43,106 @@ const navigate = useNavigate();
 
         state: yup.string().required("State is required"),
 
-        pin: yup.string().required("pincode is required").matches(/^[1-9]\d{5}$/, "pin must be exactly six digits and start with 1-9"),
+        pin: yup.string()
+            .required("pincode is required")
+            .matches(/^[1-9]\d{5}$/, "pin must be exactly six digits and start with 1-9"),
+
         paymentMethod: yup.string()
             .required("Select payment method")
             .oneOf(["COD", "RAZORPAY"]),
-
-
-
     });
-    const deliveryCharge=0;
+
+    const deliveryCharge = 0;
     const discount = 0;
-function handleCheckoutSubmission(values) {
-  const order = {
-    orderId: Date.now(),
-    userId: user.id,
 
-    customer: {
-      fullname: values.fullname,
-      email: user.email,
-      phone: values.phone,
-    },
+    function handleCheckoutSubmission(values) {
+        if (!cartItems.length) {
+            toast.error("Your cart is empty");
+            return;
+        }
 
-    shippingAddress: {
-      address: values.address,
-      city: values.city,
-      state: values.state,
-      pin: values.pin,
-    },
+        if (!user?.id) {
+            toast.error("Please login before placing an order");
+            navigate("/login");
+            return;
+        }
 
-    items: cartItems.map((item) => ({
-      productId: item.id,
-      name: item.name,
-      image: item.image,
-      price: item.price,
-      quantity: item.quantity,
-      subtotal: item.price * item.quantity,
-    })),
+        const order = {
+            orderId: Date.now(),
+            userId: user.id,
 
-    pricing: {
-      subTotal: totalPrice,
-      deliveryCharges: deliveryCharge,
-      discount: discount,
-      total: (deliveryCharge + totalPrice) - discount,
-    },
+            customer: {
+                fullname: values.fullname,
+                email: user.email,
+                phone: values.phone,
+            },
 
-    orderStatus: "PLACED",
+            shippingAddress: {
+                address: values.address,
+                city: values.city,
+                state: values.state,
+                pin: values.pin,
+            },
 
-    payment: {
-      method: values.paymentMethod,
-      status: "PENDING",
-      transactionId: null,
-    },
+            items: cartItems.map((item) => ({
+                productId: item.id,
+                name: item.name,
+                image: item.image,
+                price: item.price,
+                quantity: item.quantity,
+                subtotal: item.price * item.quantity,
+            })),
 
-    orderHistory: [
-      {
-        status: "PLACED",
-        message: "Order placed successfully",
-        date: new Date().toISOString,
-      },
-    ],
+            pricing: {
+                subTotal: totalPrice,
+                deliveryCharges: deliveryCharge,
+                discount: discount,
+                total: (deliveryCharge + totalPrice) - discount,
+            },
 
-    createdAt: new Date().toISOString,
-    updatedAt: new Date().toISOString,
-    cancelledAt: null,
-    deliveredAt: null,
-  };
+            orderStatus: "PLACED",
 
+            payment: {
+                method: values.paymentMethod,
+                status: "PENDING",
+                transactionId: null,
+            },
 
+            orderHistory: [
+                {
+                    status: "PLACED",
+                    message: "Order placed successfully",
+                    date: new Date().toISOString(),
+                },
+            ],
 
-  dispatch(createOrder(order));
-  dispatch(clearCart());
-  toast.success("Order placed successfully");
-  navigate("/order-success");
-  
-}
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            cancelledAt: null,
+            deliveredAt: null,
+        };
+
+        dispatch(createOrder(order));
+
+        // Clear only the current user's cart
+        dispatch(clearCart(userId));
+
+        toast.success("Order placed successfully");
+        navigate("/order-success");
+    }
 
     return (
-
         <Container className="mt-4">
-               <h4 className="mb-4">Checkout</h4>
+            <h4 className="mb-4">Checkout</h4>
+
             <Row>
-
                 <Col md={8}>
-
                     <Card className="p-3 rounded-0 mb-3">
-
                         <h5 className="mb-3">Shipment Address</h5>
 
                         <Formik
                             validationSchema={schema}
-                              onSubmit={handleCheckoutSubmission}
+                            onSubmit={handleCheckoutSubmission}
                             initialValues={{
                                 fullname: "",
                                 phone: "",
@@ -130,27 +151,20 @@ function handleCheckoutSubmission(values) {
                                 state: "",
                                 pin: "",
                                 paymentMethod: "COD",
-
                             }}
                         >
-
                             {({
                                 handleSubmit,
                                 handleChange,
                                 handleBlur,
                                 values,
                                 touched,
-                                errors
+                                errors,
                             }) => (
-
                                 <Form noValidate onSubmit={handleSubmit}>
-
                                     <Row className="mb-3">
-
                                         <Form.Group as={Col} md={6} controlId="fullname">
-
                                             <Form.Label>Fullname</Form.Label>
-
                                             <Form.Control
                                                 type="text"
                                                 name="fullname"
@@ -160,17 +174,13 @@ function handleCheckoutSubmission(values) {
                                                 isValid={touched.fullname && !errors.fullname}
                                                 isInvalid={touched.fullname && !!errors.fullname}
                                             />
-
                                             <Form.Control.Feedback type="invalid">
                                                 {errors.fullname}
                                             </Form.Control.Feedback>
-
                                         </Form.Group>
 
                                         <Form.Group as={Col} md={6} controlId="phone">
-
                                             <Form.Label>Phone</Form.Label>
-
                                             <Form.Control
                                                 type="tel"
                                                 name="phone"
@@ -181,21 +191,15 @@ function handleCheckoutSubmission(values) {
                                                 isValid={touched.phone && !errors.phone}
                                                 isInvalid={touched.phone && !!errors.phone}
                                             />
-
                                             <Form.Control.Feedback type="invalid">
                                                 {errors.phone}
                                             </Form.Control.Feedback>
-
                                         </Form.Group>
-
                                     </Row>
 
-                                    <Row className='mb-3'>
-
+                                    <Row className="mb-3">
                                         <Form.Group as={Col} controlId="address">
-
                                             <Form.Label>Address</Form.Label>
-
                                             <Form.Control
                                                 as="textarea"
                                                 placeholder="Address"
@@ -207,21 +211,15 @@ function handleCheckoutSubmission(values) {
                                                 isInvalid={touched.address && !!errors.address}
                                                 rows={3}
                                             />
-
                                             <Form.Control.Feedback type="invalid">
                                                 {errors.address}
                                             </Form.Control.Feedback>
-
                                         </Form.Group>
-
                                     </Row>
 
                                     <Row className="mb-3">
-
                                         <Form.Group as={Col} md={6} controlId="city">
-
                                             <Form.Label>City</Form.Label>
-
                                             <Form.Control
                                                 type="text"
                                                 placeholder="City"
@@ -232,16 +230,13 @@ function handleCheckoutSubmission(values) {
                                                 isValid={touched.city && !errors.city}
                                                 isInvalid={touched.city && !!errors.city}
                                             />
-
                                             <Form.Control.Feedback type="invalid">
                                                 {errors.city}
                                             </Form.Control.Feedback>
-
                                         </Form.Group>
+
                                         <Form.Group as={Col} md={3} controlId="state">
-
                                             <Form.Label>State</Form.Label>
-
                                             <Form.Select
                                                 name="state"
                                                 value={values.state}
@@ -259,19 +254,16 @@ function handleCheckoutSubmission(values) {
                                                 <option value="Maharashtra">Maharashtra</option>
                                                 <option value="Goa">Goa</option>
                                             </Form.Select>
-
                                             <Form.Control.Feedback type="invalid">
                                                 {errors.state}
                                             </Form.Control.Feedback>
-
                                         </Form.Group>
+
                                         <Form.Group as={Col} md={3} controlId="zip">
-
-                                            <Form.Label>pincode</Form.Label>
-
+                                            <Form.Label>Pincode</Form.Label>
                                             <Form.Control
                                                 type="text"
-                                                placeholder="pincode"
+                                                placeholder="Pincode"
                                                 name="pin"
                                                 value={values.pin}
                                                 maxLength={6}
@@ -280,22 +272,17 @@ function handleCheckoutSubmission(values) {
                                                 isValid={touched.pin && !errors.pin}
                                                 isInvalid={touched.pin && !!errors.pin}
                                             />
-
                                             <Form.Control.Feedback type="invalid">
                                                 {errors.pin}
                                             </Form.Control.Feedback>
-
                                         </Form.Group>
-
                                     </Row>
+
                                     <Row className="mb-3">
-
                                         <Col>
-
                                             <h6>Payment Methods:</h6>
 
                                             <Row>
-
                                                 <Col md={3}>
                                                     <Form.Check
                                                         id="cod"
@@ -316,80 +303,50 @@ function handleCheckoutSubmission(values) {
                                                         name="paymentMethod"
                                                         value="RAZORPAY"
                                                         type="radio"
-                                                        label="Online payment(coming soon)"
+                                                        label="Online payment (coming soon)"
                                                         checked={values.paymentMethod === "RAZORPAY"}
                                                     />
                                                 </Col>
-
                                             </Row>
-
                                         </Col>
-
                                     </Row>
 
-
-
-                                    <Button type="submit" className="w-100 " variant="success">
-                                        place order
+                                    <Button
+                                        type="submit"
+                                        className="w-100"
+                                        variant="success"
+                                        disabled={!cartItems.length}
+                                    >
+                                        Place Order
                                     </Button>
-
                                 </Form>
-
                             )}
-
                         </Formik>
-
                     </Card>
-
                 </Col>
 
-               <Col md={4}>
+                <Col md={4}>
+                    <Card className="p-3">
+                        <h5>Order Details</h5>
 
-    <Card className="p-3">
+                        <ListGroup>
+                            {cartItems.map((item) => (
+                                <ListGroup.Item key={item.id}>
+                                    <div className="d-flex justify-content-between">
+                                        <span>{item.name} x</span>
+                                        <span>{item.quantity}</span>
+                                    </div>
+                                </ListGroup.Item>
+                            ))}
+                        </ListGroup>
 
-        <h5>Order Details</h5>
-
-        <ListGroup>
-
-            {cartItems.map((item, i) => (
-
-                <ListGroup.Item key={item.id}>
-
-                    <div className="d-flex justify-content-between">
-
-                        <span>
-                            {item.name} x
-                        </span>
-
-                        <span>
-                            {item.quantity}
-                        </span>
-
-                    </div>
-
-                </ListGroup.Item>
-
-            ))}
-
-        </ListGroup>
-
-        <h6 className="mt-4 d-flex justify-content-between">
-
-            <span>
-                Total Price:
-            </span>
-
-            <span>
-                ₹{totalPrice}
-            </span>
-
-        </h6>
-
-    </Card>
-
-</Col>
+                        <h6 className="mt-4 d-flex justify-content-between">
+                            <span>Total Price:</span>
+                            <span>₹{totalPrice}</span>
+                        </h6>
+                    </Card>
+                </Col>
             </Row>
-
         </Container>
     );
 };
