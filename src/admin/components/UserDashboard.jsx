@@ -1,3 +1,4 @@
+
 import { Container, Row, Col, Card } from "react-bootstrap";
 import { useSelector } from "react-redux";
 
@@ -10,9 +11,11 @@ function UserDashboard() {
     const { products, cartItems = [] } = useSelector(
         (state) => state.productState
     );
+
     const { orders = [] } = useSelector(
         (state) => state.orderState
     );
+
     const availableProducts = products.filter(
         (p) => Number(p.stock) > 0
     );
@@ -20,16 +23,21 @@ function UserDashboard() {
     const cartCount = cartItems.reduce(
         (total, item) => total + item.quantity, 0
     );
+
+
     const userOrders = orders.filter(
-        (order) => order.userId === user.id
+        (order) => String(order.userId) === String(user?.id)
     );
 
     const totalOrders = userOrders.length;
 
+
     const pendingOrders = userOrders.filter(
-        (order) => order.orderStatus === "PLACED" ||
+        (order) =>
+            order.orderStatus === "PLACED" ||
             order.orderStatus === "PENDING"
     ).length;
+
 
     const cancelledOrders = userOrders.filter(
         (order) => order.orderStatus === "CANCELLED"
@@ -37,7 +45,7 @@ function UserDashboard() {
 
     let accountStatus;
 
-    if (user.status === false) {
+    if (user?.status === false) {
         accountStatus = "Inactive";
     } else {
         accountStatus = "Active";
@@ -53,41 +61,35 @@ function UserDashboard() {
                 <Col xs={12} md={6} lg={4}>
                     <Card className="shadow-sm h-100">
                         <Card.Body>
-
                             <Card.Title>Cart Items</Card.Title>
-
                             <h2>{cartCount}</h2>
-
                         </Card.Body>
                     </Card>
                 </Col>
 
+  
                 <Col xs={12} md={6} lg={4}>
                     <Card className="shadow-sm h-100">
                         <Card.Body>
-
                             <Card.Title>Available Products</Card.Title>
-
                             <h2>{availableProducts.length}</h2>
-
                         </Card.Body>
                     </Card>
                 </Col>
 
+          
                 <Col xs={12} md={6} lg={4}>
                     <Card className="shadow-sm h-100">
                         <Card.Body>
-
                             <Card.Title>Account Status</Card.Title>
-
                             <h2 className="text-success">
                                 {accountStatus}
                             </h2>
-
                         </Card.Body>
                     </Card>
                 </Col>
-                {/* Total Orders */}
+
+        
                 <Col xs={12} md={6} lg={4}>
                     <Card className="shadow-sm h-100">
                         <Card.Body>
@@ -97,7 +99,6 @@ function UserDashboard() {
                     </Card>
                 </Col>
 
-                {/* Pending Orders */}
                 <Col xs={12} md={6} lg={4}>
                     <Card className="shadow-sm h-100">
                         <Card.Body>
@@ -109,7 +110,7 @@ function UserDashboard() {
                     </Card>
                 </Col>
 
-                {/* Cancelled Orders */}
+             
                 <Col xs={12} md={6} lg={4}>
                     <Card className="shadow-sm h-100">
                         <Card.Body>
